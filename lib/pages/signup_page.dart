@@ -1,4 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sawari_saathi/pages/login_page.dart';
+import 'package:sawari_saathi/theme/app_theme.dart';
+import 'package:sawari_saathi/widgets/app_inputs.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -14,156 +17,185 @@ class _SignupPageState extends State<SignupPage> {
   final TextEditingController passwordController = TextEditingController();
 
   String selectedRole = 'Vehicle Owner';
-  bool agreeTerms = false;
   bool hidePassword = true;
+  bool agreeTerms = false;
 
-  void signUp() {
-    String name = nameController.text;
-    String email = emailController.text;
-    String phone = phoneController.text;
-    String password = passwordController.text;
-
-    if (name.isEmpty || email.isEmpty || phone.isEmpty || password.isEmpty) {
-      showMessage('Please fill in all fields');
-    } else if (!email.contains('@')) {
-      showMessage('Please enter a valid email');
-    } else if (phone.length != 10) {
-      showMessage('Mobile number must be 10 digits');
-    } else if (password.length < 8) {
-      showMessage('Password must be at least 8 characters');
-    } else if (!agreeTerms) {
-      showMessage('Please agree to the Terms and Privacy Policy');
-    } else {
-      showMessage('Account created! Please sign in.');
-      Navigator.pop(context); // go back to Login
-    }
+  @override
+  void dispose() {
+    nameController.dispose();
+    emailController.dispose();
+    phoneController.dispose();
+    passwordController.dispose();
+    super.dispose();
   }
 
   void showMessage(String text) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
+  void signUp() {
+    final String name = nameController.text.trim();
+    final String email = emailController.text.trim();
+    final String phone = phoneController.text.trim();
+    final String password = passwordController.text;
+
+    if (name.isEmpty || email.isEmpty || phone.isEmpty || password.isEmpty) {
+      showMessage('Please fill in all fields');
+    } else if (!email.contains('@') || !email.contains('.')) {
+      showMessage('Please enter a valid email (example: abc@gmail.com)');
+    } else if (!RegExp(r'^[0-9]{10}$').hasMatch(phone)) {
+      showMessage('Mobile number must be 10 digits');
+    } else if (password.length < 8) {
+      showMessage('Password must be at least 8 characters');
+    } else if (!password.contains(RegExp('[0-9]'))) {
+      showMessage('Password must include a number');
+    } else if (!agreeTerms) {
+      showMessage('Please agree to the Terms and Privacy Policy');
+    } else {
+      showMessage('Account created! Please sign in.');
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute<void>(
+          builder: (BuildContext context) => const LoginPage(),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFD9D9D9),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
-              const Text(
-                "Let's get you started",
-                style: TextStyle(color: Color(0xFF278A43)),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'A better road ahead.',
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+            children: <Widget>[
+              const SizedBox(height: 16),
+              const PageHeader(
+                smallText: "Let's get you started",
+                title: 'A better road ahead.',
+                subtitle: 'Create your free account. Bring a little order to the road.',
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Create your free account. Bring a little order to the road.',
+              const AppLabel('I am joining as*'),
+              RoleSelector(
+                selectedRole: selectedRole,
+                onChanged: (String role) {
+                  setState(() {
+                    selectedRole = role;
+                  });
+                },
               ),
-              const SizedBox(height: 20),
-
-              _buildLabel('I am joining as*'),
-              Row(
-                children: [
-                  _buildRoleChip('Vehicle Owner'),
-                  const SizedBox(width: 12),
-                  _buildRoleChip('Admin'),
-                ],
+              const AppLabel('Full name*'),
+              AppTextField(
+                controller: nameController,
+                hint: 'Enter your full name',
               ),
-              const SizedBox(height: 20),
-
-              _buildLabel('Full name*'),
-              _buildTextField(nameController, 'Enter your full name'),
-              const SizedBox(height: 16),
-
-              _buildLabel('Email address*'),
-              _buildTextField(emailController, 'Enter your email'),
-              const SizedBox(height: 16),
-
-              _buildLabel('Mobile number*'),
-              TextField(
+              const AppLabel('Email address*'),
+              AppTextField(
+                controller: emailController,
+                hint: 'Enter your email',
+                keyboardType: TextInputType.emailAddress,
+              ),
+              const AppLabel('Mobile number*'),
+              AppTextField(
                 controller: phoneController,
+                hint: 'Enter mobile number',
                 keyboardType: TextInputType.phone,
                 maxLength: 10,
-                decoration: _inputStyle('Enter mobile number')
-                    .copyWith(prefixText: '+977  |  ', counterText: ''),
+                prefixText: '+977  |  ',
               ),
-              const SizedBox(height: 16),
-
-              _buildLabel('Password*'),
-              TextField(
+              const AppLabel('Password*'),
+              AppTextField(
                 controller: passwordController,
-                obscureText: hidePassword,
-                decoration: _inputStyle('Create a strong password').copyWith(
-                  helperText: 'At least 8 characters, including a number.',
-                  suffixIcon: TextButton(
-                    onPressed: () {
-                      setState(() {
-                        hidePassword = !hidePassword;
-                      });
-                    },
-                    child: Text(
-                      hidePassword ? 'Show' : 'Hide',
-                      style: const TextStyle(color: Color(0xFF278A43)),
-                    ),
+                hint: 'Create a strong password',
+                obscure: hidePassword,
+                suffix: TextButton(
+                  onPressed: () {
+                    setState(() {
+                      hidePassword = !hidePassword;
+                    });
+                  },
+                  child: Text(
+                    hidePassword ? 'Show' : 'Hide',
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
               ),
+              const Padding(
+                padding: EdgeInsets.only(top: 4, left: 4),
+                child: Text(
+                  'At least 8 characters, including a number.',
+                  style: TextStyle(fontSize: 11),
+                ),
+              ),
               const SizedBox(height: 8),
-
               Row(
-                children: [
+                children: <Widget>[
                   Checkbox(
                     value: agreeTerms,
-                    activeColor: const Color(0xFF278A43),
-                    onChanged: (value) {
+                    activeColor: green,
+                    onChanged: (bool? value) {
                       setState(() {
-                        agreeTerms = value!;
+                        agreeTerms = value ?? false;
                       });
                     },
                   ),
-                  const Expanded(
-                    child: Text(
-                      'I agree to the Terms of Service and Privacy Policy.',
-                      style: TextStyle(fontSize: 12),
+                  Expanded(
+                    child: RichText(
+                      text: const TextSpan(
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12,
+                          color: Colors.black,
+                        ),
+                        children: <TextSpan>[
+                          TextSpan(text: 'I agree to the '),
+                          TextSpan(
+                            text: 'Terms of Service',
+                            style: TextStyle(
+                              color: green,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          TextSpan(text: ' and '),
+                          TextSpan(
+                            text: 'Privacy Policy',
+                            style: TextStyle(
+                              color: green,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          TextSpan(text: '.'),
+                        ],
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-
               ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF278A43),
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(double.infinity, 50),
-                ),
                 onPressed: signUp,
-                child: const Text(
-                  'Create account',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
+                child: const Text('Create account  →'),
               ),
-              const SizedBox(height: 10),
-
+              const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: [
+                children: <Widget>[
                   const Text('Already have an account?'),
                   TextButton(
                     onPressed: () {
-                      Navigator.pop(context);
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (BuildContext context) => const LoginPage(),
+                        ),
+                      );
                     },
                     child: const Text(
                       'Sign in',
-                      style: TextStyle(color: Color(0xFF278A43)),
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -171,51 +203,6 @@ class _SignupPageState extends State<SignupPage> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildLabel(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Text(text, style: const TextStyle(fontWeight: FontWeight.bold)),
-    );
-  }
-
-  Widget _buildRoleChip(String role) {
-    bool isSelected = selectedRole == role;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          selectedRole = role;
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFE0B4B4) : Colors.white,
-          border: isSelected
-              ? Border.all(color: const Color(0xFFC77D7D), width: 1.5)
-              : null,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(role, style: const TextStyle(fontSize: 12)),
-      ),
-    );
-  }
-
-  Widget _buildTextField(TextEditingController controller, String hint) {
-    return TextField(controller: controller, decoration: _inputStyle(hint));
-  }
-
-  InputDecoration _inputStyle(String hint) {
-    return InputDecoration(
-      hintText: hint,
-      filled: true,
-      fillColor: const Color(0xFFE9E9E9),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: Colors.black),
       ),
     );
   }
