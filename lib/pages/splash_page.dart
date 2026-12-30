@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-
-import 'onboarding_page.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sawari_saathi/pages/onboarding_page.dart';
+import 'package:sawari_saathi/theme/app_theme.dart';
 
 class SplashPage extends StatelessWidget {
   const SplashPage({super.key});
@@ -8,60 +8,52 @@ class SplashPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: ink,
       body: SafeArea(
-        child: Container(
-          width: double.infinity,
+        child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [
+            children: <Widget>[
               Container(
-                height: 120,
-                width: 120,
+                width: 110,
+                height: 110,
                 decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
                   color: Colors.white,
+                  shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.directions_car,
-                  size: 70,
-                  color: Color(0xFF278A43),
-                ),
+                child: const Icon(Icons.directions_car, size: 60, color: green),
               ),
               const SizedBox(height: 24),
-              const Text(
+              Text(
                 'Sawari Saathi',
-                style: TextStyle(
-                  fontSize: 36,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+                style: headingStyle.copyWith(fontSize: 38, color: Colors.white),
               ),
               const SizedBox(height: 8),
               const Text(
                 'A better road ahead.',
                 style: TextStyle(fontSize: 14, color: Colors.white70),
               ),
-              const SizedBox(height: 50),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF278A43),
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(double.infinity, 50),
+              const SizedBox(height: 48),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (BuildContext context) =>
+                            const OnboardingPage(),
+                      ),
+                    );
+                  },
+                  child: const Text('Get Started'),
                 ),
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const OnboardingPage(),
-                    ),
-                  );
-                },
-                child: const Text(
-                  'Get Started',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Every rupee accounted for',
+                style: TextStyle(fontSize: 12, color: Colors.white54),
               ),
             ],
           ),
